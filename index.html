@@ -285,9 +285,9 @@ function drawHistory() {
   const h = loadHistory(), svg = $('hist');
   const W = 320, H = 140, L = 30, B = 20, max = 12;
   const y = v => H - B - Math.min(v, max) / max * (H - B - 10);
-  let s = `<line x1="${L}" y1="${H - B}" x2="${W}" y2="${H - B}" stroke="#9CA3AF"/><line x1="${L}" y1="${y(7)}" x2="${W}" y2="${y(7)}" stroke="#B91C1C" stroke-dasharray="5 4"/><text x="${W}" y="${y(7) - 4}" text-anchor="end" font-size="11" fill="#B91C1C">기준 7°</text>`;
+  let s = `<line x1="${L}" y1="${H - B}" x2="${W}" y2="${H - B}" stroke="#9CA3AF"/><line x1="${L}" y1="${y(7)}" x2="${W}" y2="${y(7)}" stroke="#B91C1C" stroke-dasharray="5 4"/><text x="${W}" y="${y(7) - 4}" text-anchor="end" font-size="11" fill="#B91C1C">상담 7°</text><line x1="${L}" y1="${y(5)}" x2="${W}" y2="${y(5)}" stroke="#B45309" stroke-dasharray="3 4"/><text x="${L + 2}" y="${y(5) + 13}" text-anchor="start" font-size="11" fill="#B45309">관찰 5°</text>`;
   if (h.length) {
-    const x = i => L + (h.length === 1 ? (W - L) / 2 : i * (W - L - 20) / (h.length - 1) + 10);
+    const x = i => L + (h.length === 1 ? (W - L) / 2 : i * (W - L - 50) / (h.length - 1) + 20);
     s += `<polyline fill="none" stroke="#1E3A8A" stroke-width="3" points="${h.map((p, i) => x(i) + ',' + y(p.v)).join(' ')}"/>`;
     s += h.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#1E3A8A"/><text x="${x(i)}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#6B7280">${p.d.slice(5)}</text>`).join('');
   }
