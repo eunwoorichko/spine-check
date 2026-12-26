@@ -233,7 +233,8 @@ function setupPhoto(fileId, cvId, valId, resetId, labels, compute) {
 const toDeg = rad => rad * 180 / Math.PI;
 // 거북목: 7번 목뼈(점1)에서 귀(점2)로 가는 선이 수평선과 이루는 각 (사진 y축은 아래로 커지므로 부호를 바꿈)
 setupPhoto('neckFile', 'neckCv', 'neckVal', 'neckReset', ['목뼈', '귀'], (c7, ear) => {
-  const dx = Math.abs(ear.x - c7.x), dy = c7.y - ear.y;
+  // 점을 거꾸로 찍어도(귀를 먼저) 같은 값이 나오도록: 아래쪽 점을 목뼈, 위쪽 점을 귀로 봄
+  const dx = Math.abs(ear.x - c7.x), dy = Math.abs(c7.y - ear.y);
   const v = toDeg(Math.atan2(dy, dx)); state.neck = v; return v;
 });
 // 어깨: 두 어깨를 잇는 직선의 기울기를 각도로
