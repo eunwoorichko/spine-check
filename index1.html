@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>척추 체크 – 청소년 척추 건강 자가 선별</title>
+<style>
+  :root { --ink:#1F2937; --sub:#4B5563; --muted:#6B7280; --line:#E5E7EB; --soft:#F1F5F9; --acc:#1E3A8A; --accsoft:#DBE3F4; --warn:#B45309; --bad:#B91C1C; --ok:#15803D; --fs:17px; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif; color:var(--ink); background:#fff; font-size:var(--fs); line-height:1.55; }
+  body.big { --fs:21px; }
+  header { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:10px 16px; z-index:5; }
+  header b { color:var(--acc); }
+  .wrap { max-width:560px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.9em; margin:8px 0 4px; } h2 { font-size:1.35em; margin:6px 0 12px; } h3 { font-size:1.08em; margin:0 0 6px; }
+  .sub { color:var(--sub); } .muted { color:var(--muted); font-size:.85em; }
+  .card { background:var(--soft); border-radius:14px; padding:16px; margin:12px 0; }
+  .notice { background:var(--accsoft); border-radius:14px; padding:14px 16px; margin:12px 0; }
+  button { font:inherit; border-radius:12px; border:2px solid var(--ink); background:#fff; color:var(--ink); padding:12px 16px; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; width:100%; margin-top:10px; }
+  button.small { padding:6px 10px; font-size:.85em; }
+  .row { display:flex; gap:10px; } .row > * { flex:1; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; } .tabs button { flex:1; padding:10px 4px; } .tabs button.on { background:var(--ink); color:#fff; }
+  .screen { display:none; } .screen.on { display:block; }
+  .big-num { font-size:3.2em; font-weight:700; text-align:center; margin:4px 0; }
+  .pill { white-space:nowrap; display:inline-block; padding:3px 12px; border-radius:999px; font-weight:700; font-size:.85em; border:2px solid currentColor; }
+  .lv0 { color:var(--ok); } .lv1 { color:var(--warn); } .lv2 { color:var(--bad); }
+  .progress { height:10px; background:var(--line); border-radius:5px; overflow:hidden; } .progress i { display:block; height:100%; background:var(--ink); }
+  canvas { width:100%; border-radius:12px; background:#fff; border:1px solid var(--line); touch-action:none; }
+  table { width:100%; border-collapse:collapse; } td { padding:8px 4px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  input[type=range] { width:100%; }
+  .bar { height:16px; background:var(--line); border-radius:8px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--acc); }
+  ol, ul { padding-left:1.2em; }
+</style>
+</head>
+<body>
+<header><span><b>척추 체크</b> Spine Check</span><button class="small" id="fontBtn" aria-label="글자 크기 바꾸기">글자 크게</button></header>
+<div class="wrap">
+
+<!-- 1. 첫 화면 -->
+<section class="screen on" id="s-home">
+  <h1>척추 체크</h1>
+  <p class="sub">1분 설문 + 3분 측정으로<br>내 척추 상태를 스스로 확인해요.</p>
+  <div class="notice"><b>※ 이 앱은 진단이 아닙니다.</b><br>척추측만증·거북목의 위험 신호를 미리 알아보는 <b>자가 선별</b> 도구예요. 결과와 관계없이 통증이나 이상이 느껴지면 보건실이나 정형외과 진료를 받으세요.</div>
+  <div class="card"><h3>이렇게 진행돼요</h3><ol><li>자가 체크 설문 (8문항)</li><li>스마트폰 측정 (척추측만증 · 거북목 · 어깨)</li><li>결과 확인과 기록</li></ol></div>
+  <button class="primary" data-go="s-survey">자가 체크 시작</button>
+  <button class="primary" style="background:#fff;color:var(--ink)" data-go="s-criteria">기준 이해하기 (환자 310명 데이터)</button>
+  <p class="muted">사진과 측정값은 이 휴대폰 안에만 저장되고 어디에도 전송되지 않습니다.</p>
+</section>
+
+<!-- 2. 설문 -->
+<section class="screen" id="s-survey">
+  <h2>자가 체크 설문</h2>
+  <p class="muted" id="qCount"></p>
+  <div class="progress"><i id="qBar"></i></div>
+  <div class="card" style="background:#fff;border:2px solid var(--ink);min-height:150px"><h3 id="qText" style="font-size:1.25em"></h3><p class="muted" id="qTag"></p></div>
+  <div class="row"><button id="qYes">예</button><button id="qNo">아니오</button></div>
+  <button class="small" id="qBack" style="margin-top:10px">← 이전 질문</button>
+</section>
+
+<!-- 3. 측정 -->
+<section class="screen" id="s-measure">
+  <h2>스마트폰 측정</h2>
+  <div class="tabs"><button data-tab="t-scol" class="on">척추측만증</button><button data-tab="t-neck">거북목</button><button data-tab="t-shoulder">어깨</button></div>
+
+  <div id="t-scol" class="tab">
+    <div class="card"><h3>전방 굴곡 검사로 몸통 회전 각도 재기</h3>
+      <ol><li>휴대폰을 탁자 위에 평평하게 놓고 <b>영점 맞추기</b>를 눌러요.</li><li>측정할 사람은 발을 모으고 무릎을 편 채 허리를 앞으로 숙여 두 팔을 늘어뜨려요.</li><li>다른 사람이 휴대폰을 <b>화면이 위로, 긴 쪽이 등을 가로지르게</b> 등의 가장 튀어나온 부분에 올려요.</li><li>숫자가 멈추면 <b>측정 저장</b>을 눌러요. 3번 재면 평균을 써요.</li></ol></div>
+    <div class="card" style="border:2px solid #B45309;background:#FFF7ED"><b style="color:#B45309">⚠ 이렇게 찍으면 값이 틀려요</b><ul style="margin:6px 0 0 18px;padding:0"><li>한 번만 재면 같은 사람도 2~3° 차이가 날 수 있어요. <b>꼭 3번</b> 재세요.</li><li>매번 <b>손끝이 무릎에 닿을 만큼</b> 같은 깊이로 숙여요.</li><li>앉은 자세로 재지 마세요.</li></ul></div>
+    <button id="sensorBtn">센서 허용하기</button>
+    <div class="card" style="text-align:center"><div class="muted">몸통 회전 각도</div><div class="big-num" id="atrLive">–</div><div id="atrMsg" class="muted">센서를 허용하면 각도가 표시돼요.</div></div>
+    <div class="row"><button id="zeroBtn">영점 맞추기</button><button id="atrSave" style="background:var(--ink);color:#fff">측정 저장</button></div>
+    <p class="muted" id="atrList"></p>
+  </div>
+
+  <div id="t-neck" class="tab" style="display:none">
+    <div class="card"><h3>옆모습 사진으로 목 각도(두개척추각) 재기</h3>
+      <ol><li>편하게 선 자세로 <b>옆모습</b> 사진을 찍어요. (얼굴이 나오지 않게 해도 괜찮아요)</li><li><b>① 고개를 숙이면 목 뒤에 가장 튀어나오는 뼈(7번 목뼈)</b>를 먼저 누르고,</li><li><b>② 귓구멍 앞 작은 돌기(귀)</b>를 눌러요.</li></ol></div>
+    <div class="card" style="border:2px solid #B45309;background:#FFF7ED"><b style="color:#B45309">⚠ 이렇게 찍으면 값이 틀려요</b><ul style="margin:6px 0 0 18px;padding:0"><li>휴대폰을 <b>어깨 높이에서 수평으로</b> 들고, 정확히 <b>옆</b>에서 찍어요.</li><li>앉아서 책상을 보는 자세가 아니라 <b>편하게 선 자세</b>로 찍어요.</li><li>머리카락이나 후드에 가려 목뼈가 안 보이면 다시 찍어요.</li></ul></div>
+    <label class="row"><button type="button" onclick="document.getElementById('neckFile').click()">사진 찍기 / 고르기</button></label>
+    <input type="file" id="neckFile" accept="image/*" capture="environment" hidden>
+    <canvas id="neckCv" width="600" height="600" aria-label="옆모습 사진 위에 두 점을 찍는 화면"></canvas>
+    <div class="card" style="text-align:center"><div class="muted">목 각도 (클수록 바른 자세)</div><div class="big-num" id="neckVal">–</div><button class="small" id="neckReset">점 다시 찍기</button></div>
+  </div>
+
+  <div id="t-shoulder" class="tab" style="display:none">
+    <div class="card"><h3>뒷모습 사진으로 어깨 기울기 재기</h3>
+      <ol><li>똑바로 선 <b>뒷모습</b> 사진을 찍어요. (휴대폰은 수평으로)</li><li><b>왼쪽 어깨 끝</b>과 <b>오른쪽 어깨 끝</b>을 차례로 눌러요.</li></ol></div>
+    <div class="card" style="border:2px solid #B45309;background:#FFF7ED"><b style="color:#B45309">⚠ 이렇게 찍으면 값이 틀려요</b><ul style="margin:6px 0 0 18px;padding:0"><li><b>앞모습으로 찍으면 안 돼요.</b> 실제로 같은 사람이 앞모습 3.6°(관찰 필요), 뒷모습 0.4°(정상)로 다르게 나왔어요.</li><li>점은 소매가 아니라 <b>어깨뼈 끝</b>에 찍어요.</li><li>몸 전체가 화면 가운데 오도록, 휴대폰을 기울이지 말고 찍어요.</li></ul></div>
+    <label class="row"><button type="button" onclick="document.getElementById('shFile').click()">사진 찍기 / 고르기</button></label>
+    <input type="file" id="shFile" accept="image/*" capture="environment" hidden>
+    <canvas id="shCv" width="600" height="600" aria-label="뒷모습 사진 위에 두 점을 찍는 화면"></canvas>
+    <div class="card" style="text-align:center"><div class="muted">어깨 기울기</div><div class="big-num" id="shVal">–</div><button class="small" id="shReset">점 다시 찍기</button></div>
+  </div>
+
+  <button class="primary" data-go="s-result" id="toResult">결과 보기</button>
+</section>
+
+<!-- 4. 결과 -->
+<section class="screen" id="s-result">
+  <h2>결과</h2>
+  <div class="notice" id="overall"></div>
+  <table id="resTable"></table>
+  <div class="card"><h3>날짜별 기록 (몸통 회전 각도)</h3><svg id="hist" viewBox="0 0 320 140" width="100%" role="img" aria-label="날짜별 몸통 회전 각도 기록 그래프"></svg><p class="muted" id="histNote"></p></div>
+  <div class="card" id="nextStep"></div>
+  <p class="muted">판정 기준: 몸통 회전 각도 5° 이상 관찰 필요, 7° 이상 상담 권장(학교·병원 선별 검사 기준, American Family Physician 2001). 목 각도는 연구마다 기준이 달라 약 48° 미만을 관찰 필요로 보았습니다. 어깨 기울기는 참고용입니다.</p>
+  <div class="row"><button data-go="s-criteria">기준 이해하기</button><button data-go="s-home">처음으로</button></div>
+</section>
+
+<!-- 5. 기준 이해하기 -->
+<section class="screen" id="s-criteria">
+  <h2>기준 이해하기</h2>
+  <p class="sub">판정 기준은 어떻게 정해질까요? 실제 정형외과 환자 310명의 척추 데이터로 직접 실험해 보세요.</p>
+  <div class="card"><h3>척추전방전위 정도로 척추전방전위증 환자 가려내기</h3>
+    <p class="muted">기준값: <b id="thVal"></b> 이상이면 '환자'로 판정</p>
+    <input type="range" id="th" min="-10" max="60" step="1" value="10" aria-label="기준값">
+    <p style="margin:12px 0 4px">환자를 찾아낸 비율 (민감도) <b id="sensV"></b></p><div class="bar"><i id="sensB"></i></div>
+    <p style="margin:12px 0 4px">정상인을 정상으로 본 비율 (특이도) <b id="specV"></b></p><div class="bar"><i id="specB"></i></div>
+    <p style="margin:12px 0 4px">전체 정확도 <b id="accV"></b></p><div class="bar"><i id="accB"></i></div>
+    <p class="muted" id="thNote"></p>
+  </div>
+  <div class="card"><h3>여기서 알 수 있는 것</h3><ul><li>기준을 낮추면 환자를 거의 놓치지 않지만, 정상인을 환자로 잘못 판정하는 경우가 늘어나요.</li><li>기준을 높이면 그 반대가 돼요. 판정 기준은 두 비율의 균형으로 정해져요.</li><li>그래서 이 앱도 한 가지 측정만 보지 않고 설문·측정을 함께 봐요.</li></ul>
+  <p class="muted">데이터: UCI Machine Learning Repository, Vertebral Column (2011), 환자 310명. 이 데이터는 허리 질환 자료로, 척추측만증 판정에 직접 쓰지 않고 기준 설정 원리를 보여 주는 데만 사용합니다.</p></div>
+  <button class="primary" data-go="s-home">처음으로</button>
+</section>
+</div>
+
+<script>
+const DATA = [[63.03,22.55,39.61,40.48,98.67,-0.25,"DH"],[39.06,10.06,25.02,29.0,114.41,4.56,"DH"],[68.83,22.22,50.09,46.61,105.99,-3.53,"DH"],[69.3,24.65,44.31,44.64,101.87,11.21,"DH"],[49.71,9.65,28.32,40.06,108.17,7.92,"DH"],[40.25,13.92,25.12,26.33,130.33,2.23,"DH"],[53.43,15.86,37.17,37.57,120.57,5.99,"DH"],[45.37,10.76,29.04,34.61,117.27,-10.68,"DH"],[43.79,13.53,42.69,30.26,125.0,13.29,"DH"],[36.69,5.01,41.95,31.68,84.24,0.66,"DH"],[49.71,13.04,31.33,36.67,108.65,-7.83,"DH"],[31.23,17.72,15.5,13.52,120.06,0.5,"DH"],[48.92,19.96,40.26,28.95,119.32,8.03,"DH"],[53.57,20.46,33.1,33.11,110.97,7.04,"DH"],[57.3,24.19,47.0,33.11,116.81,5.77,"DH"],[44.32,12.54,36.1,31.78,124.12,5.42,"DH"],[63.83,20.36,54.55,43.47,112.31,-0.62,"DH"],[31.28,3.14,32.56,28.13,129.01,3.62,"DH"],[38.7,13.44,31.0,25.25,123.16,1.43,"DH"],[41.73,12.25,30.12,29.48,116.59,-1.24,"DH"],[43.92,14.18,37.83,29.74,134.46,6.45,"DH"],[54.92,21.06,42.2,33.86,125.21,2.43,"DH"],[63.07,24.41,54.0,38.66,106.42,15.78,"DH"],[45.54,13.07,30.3,32.47,117.98,-4.99,"DH"],[36.13,22.76,29.0,13.37,115.58,-3.24,"DH"],[54.12,26.65,35.33,27.47,121.45,1.57,"DH"],[26.15,10.76,14.0,15.39,125.2,-10.09,"DH"],[43.58,16.51,47.0,27.07,109.27,8.99,"DH"],[44.55,21.93,26.79,22.62,111.07,2.65,"DH"],[66.88,24.89,49.28,41.99,113.48,-2.01,"DH"],[50.82,15.4,42.53,35.42,112.19,10.87,"DH"],[46.39,11.08,32.14,35.31,98.77,6.39,"DH"],[44.94,17.44,27.78,27.49,117.98,5.57,"DH"],[38.66,12.99,40.0,25.68,124.91,2.7,"DH"],[59.6,32.0,46.56,27.6,119.33,1.47,"DH"],[31.48,7.83,24.28,23.66,113.83,4.39,"DH"],[32.09,6.99,36.0,25.1,132.26,6.41,"DH"],[35.7,19.44,20.7,16.26,137.54,-0.26,"DH"],[55.84,28.85,47.69,27.0,123.31,2.81,"DH"],[52.42,19.01,35.87,33.41,116.56,1.69,"DH"],[35.49,11.7,15.59,23.79,106.94,-3.46,"DH"],[46.44,8.4,29.04,38.05,115.48,2.05,"DH"],[53.85,19.23,32.78,34.62,121.67,5.33,"DH"],[66.29,26.33,47.5,39.96,121.22,-0.8,"DH"],[56.03,16.3,62.28,39.73,114.02,-2.33,"DH"],[50.91,23.02,47.0,27.9,117.42,-2.53,"DH"],[48.33,22.23,36.18,26.1,117.38,6.48,"DH"],[41.35,16.58,30.71,24.78,113.27,-4.5,"DH"],[40.56,17.98,34.0,22.58,121.05,-1.54,"DH"],[41.77,17.9,20.03,23.87,118.36,2.06,"DH"],[55.29,20.44,34.0,34.85,115.88,3.56,"DH"],[74.43,41.56,27.7,32.88,107.95,5.0,"DH"],[50.21,29.76,36.1,20.45,128.29,5.74,"DH"],[30.15,11.92,34.0,18.23,112.68,11.46,"DH"],[41.17,17.32,33.47,23.85,116.38,-9.57,"DH"],[47.66,13.28,36.68,34.38,98.25,6.27,"DH"],[43.35,7.47,28.07,35.88,112.78,5.75,"DH"],[46.86,15.35,38.0,31.5,116.25,1.66,"DH"],[43.2,19.66,35.0,23.54,124.85,-2.92,"DH"],[48.11,14.93,35.56,33.18,124.06,7.95,"DH"],[74.38,32.05,78.77,42.32,143.56,56.13,"SL"],[89.68,32.7,83.13,56.98,129.96,92.03,"SL"],[44.53,9.43,52.0,35.1,134.71,29.11,"SL"],[77.69,21.38,64.43,56.31,114.82,26.93,"SL"],[76.15,21.94,82.96,54.21,123.93,10.43,"SL"],[83.93,41.29,62.0,42.65,115.01,26.59,"SL"],[78.49,22.18,60.0,56.31,118.53,27.38,"SL"],[75.65,19.34,64.15,56.31,95.9,69.55,"SL"],[72.08,18.95,51.0,53.13,114.21,1.01,"SL"],[58.6,-0.26,51.5,58.86,102.04,28.06,"SL"],[72.56,17.39,52.0,55.18,119.19,32.11,"SL"],[86.9,32.93,47.79,53.97,135.08,101.72,"SL"],[84.97,33.02,60.86,51.95,125.66,74.33,"SL"],[55.51,20.1,44.0,35.42,122.65,34.55,"SL"],[72.22,23.08,91.0,49.14,137.74,56.8,"SL"],[70.22,39.82,68.12,30.4,148.53,145.38,"SL"],[86.75,36.04,69.22,50.71,139.41,110.86,"SL"],[58.78,7.67,53.34,51.12,98.5,51.58,"SL"],[67.41,17.44,60.14,49.97,111.12,33.16,"SL"],[47.74,12.09,39.0,35.66,117.51,21.68,"SL"],[77.11,30.47,69.48,46.64,112.15,70.76,"SL"],[74.01,21.12,57.38,52.88,120.21,74.56,"SL"],[88.62,29.09,47.56,59.53,121.76,51.81,"SL"],[81.1,24.79,77.89,56.31,151.84,65.21,"SL"],[76.33,42.4,57.2,33.93,124.27,50.13,"SL"],[45.44,9.91,45.0,35.54,163.07,20.32,"SL"],[59.79,17.88,59.21,41.91,119.32,22.12,"SL"],[44.91,10.22,44.63,34.7,130.08,37.36,"SL"],[56.61,16.8,42.0,39.81,127.29,24.02,"SL"],[71.19,23.9,43.7,47.29,119.86,27.28,"SL"],[81.66,28.75,58.23,52.91,114.77,30.61,"SL"],[70.95,20.16,62.86,50.79,116.18,32.52,"SL"],[85.35,15.84,71.67,69.51,124.42,76.02,"SL"],[58.1,14.84,79.65,43.26,113.59,50.24,"SL"],[94.17,15.38,67.71,78.79,114.89,53.26,"SL"],[57.52,33.65,50.91,23.88,140.98,148.75,"SL"],[96.66,19.46,90.21,77.2,120.67,64.08,"SL"],[74.72,19.76,82.74,54.96,109.36,33.31,"SL"],[77.66,22.43,93.89,55.22,123.06,61.21,"SL"],[58.52,13.92,41.47,44.6,115.51,30.39,"SL"],[84.59,30.36,65.48,54.22,108.01,25.12,"SL"],[79.94,18.77,63.31,61.16,114.79,38.54,"SL"],[70.4,13.47,61.2,56.93,102.34,25.54,"SL"],[49.78,6.47,53.0,43.32,110.86,25.34,"SL"],[77.41,29.4,63.23,48.01,118.45,93.56,"SL"],[65.01,27.6,50.95,37.41,116.58,7.02,"SL"],[65.01,9.84,57.74,55.18,94.74,49.7,"SL"],[78.43,33.43,76.28,45.0,138.55,77.16,"SL"],[63.17,6.33,63.0,56.84,110.64,42.61,"SL"],[68.61,15.08,63.01,53.53,123.43,39.5,"SL"],[63.9,13.71,62.12,50.19,114.13,41.42,"SL"],[85.0,29.61,83.35,55.39,126.91,71.32,"SL"],[42.02,-6.55,67.9,48.58,111.59,27.34,"SL"],[69.76,19.28,48.5,50.48,96.49,51.17,"SL"],[80.99,36.84,86.96,44.14,141.09,85.87,"SL"],[129.83,8.4,48.38,121.43,107.69,418.54,"SL"],[70.48,12.49,62.42,57.99,114.19,56.9,"SL"],[86.04,38.75,47.87,47.29,122.09,61.99,"SL"],[65.54,24.16,45.78,41.38,136.44,16.38,"SL"],[60.75,15.75,43.2,45.0,113.05,31.69,"SL"],[54.74,12.1,41.0,42.65,117.64,40.38,"SL"],[83.88,23.08,87.14,60.8,124.65,80.56,"SL"],[80.07,48.07,52.4,32.01,110.71,67.73,"SL"],[65.67,10.54,56.49,55.12,109.16,53.93,"SL"],[74.72,14.32,32.5,60.4,107.18,37.02,"SL"],[48.06,5.69,57.06,42.37,95.44,32.84,"SL"],[70.68,21.7,59.18,48.97,103.01,27.81,"SL"],[80.43,17.0,66.54,63.43,116.44,57.78,"SL"],[90.51,28.27,69.81,62.24,100.89,58.82,"SL"],[77.24,16.74,49.78,60.5,110.69,39.79,"SL"],[50.07,9.12,32.17,40.95,99.71,26.77,"SL"],[69.78,13.78,58.0,56.0,118.93,17.91,"SL"],[69.63,21.12,52.77,48.5,116.8,54.82,"SL"],[81.75,20.12,70.56,61.63,119.43,55.51,"SL"],[52.2,17.21,78.09,34.99,136.97,54.94,"SL"],[77.12,30.35,77.48,46.77,110.61,82.09,"SL"],[88.02,39.84,81.77,48.18,116.6,56.77,"SL"],[83.4,34.31,78.42,49.09,110.47,49.67,"SL"],[72.05,24.7,79.87,47.35,107.17,56.43,"SL"],[85.1,21.07,91.73,64.03,109.06,38.03,"SL"],[69.56,15.4,74.44,54.16,105.07,29.7,"SL"],[89.5,48.9,72.0,40.6,134.63,118.35,"SL"],[85.29,18.28,100.74,67.01,110.66,58.88,"SL"],[60.63,20.6,64.54,40.03,117.23,104.86,"SL"],[60.04,14.31,58.04,45.73,105.13,30.41,"SL"],[85.64,42.69,78.75,42.95,105.14,42.89,"SL"],[85.58,30.46,78.23,55.12,114.87,68.38,"SL"],[55.08,-3.76,56.0,58.84,109.92,31.77,"SL"],[65.76,9.83,50.82,55.92,104.39,39.31,"SL"],[79.25,23.94,40.8,55.3,98.62,36.71,"SL"],[81.11,20.69,60.69,60.42,94.02,40.51,"SL"],[48.03,3.97,58.34,44.06,125.35,35.0,"SL"],[63.4,14.12,48.14,49.29,111.92,31.78,"SL"],[57.29,15.15,64.0,42.14,116.74,30.34,"SL"],[41.19,5.79,42.87,35.39,103.35,27.66,"SL"],[66.8,14.55,72.08,52.25,82.46,41.69,"SL"],[79.48,26.73,70.65,52.74,118.59,61.7,"SL"],[44.22,1.51,46.11,42.71,108.63,42.81,"SL"],[57.04,0.35,49.2,56.69,103.05,52.17,"SL"],[64.27,12.51,68.7,51.77,95.25,39.41,"SL"],[92.03,35.39,77.42,56.63,115.72,58.06,"SL"],[67.26,7.19,51.7,60.07,97.8,42.14,"SL"],[118.14,38.45,50.84,79.7,81.02,74.04,"SL"],[115.92,37.52,76.8,78.41,104.7,81.2,"SL"],[53.94,9.31,43.1,44.64,124.4,25.08,"SL"],[83.7,20.27,77.11,63.43,125.48,69.28,"SL"],[56.99,6.87,57.01,50.12,109.98,36.81,"SL"],[72.34,16.42,59.87,55.92,70.08,12.07,"SL"],[95.38,24.82,95.16,70.56,89.31,57.66,"SL"],[44.25,1.1,38.0,43.15,98.27,23.91,"SL"],[64.81,15.17,58.84,49.64,111.68,21.41,"SL"],[78.4,14.04,79.69,64.36,104.73,12.39,"SL"],[56.67,13.46,43.77,43.21,93.69,21.11,"SL"],[50.83,9.06,56.3,41.76,79.0,23.04,"SL"],[61.41,25.38,39.1,36.03,103.4,21.84,"SL"],[56.56,8.96,52.58,47.6,98.78,50.7,"SL"],[67.03,13.28,66.15,53.75,100.72,33.99,"SL"],[80.82,19.24,61.64,61.58,89.47,44.17,"SL"],[80.65,26.34,60.9,54.31,120.1,52.47,"SL"],[68.72,49.43,68.06,19.29,125.02,54.69,"SL"],[37.9,4.48,24.71,33.42,157.85,33.61,"SL"],[64.62,15.23,67.63,49.4,90.3,31.33,"SL"],[75.44,31.54,89.6,43.9,106.83,54.97,"SL"],[71.0,37.52,84.54,33.49,125.16,67.77,"SL"],[81.06,20.8,91.78,60.26,125.43,38.18,"SL"],[91.47,24.51,84.62,66.96,117.31,52.62,"SL"],[81.08,21.26,78.77,59.83,90.07,49.16,"SL"],[60.42,5.27,59.81,55.15,109.03,30.27,"SL"],[85.68,38.65,82.68,47.03,120.84,61.96,"SL"],[82.41,29.28,77.05,53.13,117.04,62.77,"SL"],[43.72,9.81,52.0,33.91,88.43,40.88,"SL"],[86.47,40.3,61.14,46.17,97.4,55.75,"SL"],[74.47,33.28,66.94,41.19,146.47,124.98,"SL"],[70.25,10.34,76.37,59.91,119.24,32.67,"SL"],[72.64,18.93,68.0,53.71,116.96,25.38,"SL"],[71.24,5.27,86.0,65.97,110.7,38.26,"SL"],[63.77,12.76,65.36,51.01,89.82,56.0,"SL"],[58.83,37.58,125.74,21.25,135.63,117.31,"SL"],[74.85,13.91,62.69,60.95,115.21,33.17,"SL"],[75.3,16.67,61.3,58.63,118.88,31.58,"SL"],[63.36,20.02,67.5,43.34,131.0,37.56,"SL"],[67.51,33.28,96.28,34.24,145.6,88.3,"SL"],[76.31,41.93,93.28,34.38,132.27,101.22,"SL"],[73.64,9.71,63.0,63.92,98.73,26.98,"SL"],[56.54,14.38,44.99,42.16,101.72,25.77,"SL"],[80.11,33.94,85.1,46.17,125.59,100.29,"SL"],[95.48,46.55,59.0,48.93,96.68,77.28,"SL"],[74.09,18.82,76.03,55.27,128.41,73.39,"SL"],[87.68,20.37,93.82,67.31,120.94,76.73,"SL"],[48.26,16.42,36.33,31.84,94.88,28.34,"SL"],[38.51,16.96,35.11,21.54,127.63,7.99,"NO"],[54.92,18.97,51.6,35.95,125.85,2.0,"NO"],[44.36,8.95,46.9,35.42,129.22,4.99,"NO"],[48.32,17.45,48.0,30.87,128.98,-0.91,"NO"],[45.7,10.66,42.58,35.04,130.18,-3.39,"NO"],[30.74,13.35,35.9,17.39,142.41,-2.01,"NO"],[50.91,6.68,30.9,44.24,118.15,-1.06,"NO"],[38.13,6.56,50.45,31.57,132.11,6.34,"NO"],[51.62,15.97,35.0,35.66,129.39,1.01,"NO"],[64.31,26.33,50.96,37.98,106.18,3.12,"NO"],[44.49,21.79,31.47,22.7,113.78,-0.28,"NO"],[54.95,5.87,53.0,49.09,126.97,-0.63,"NO"],[56.1,13.11,62.64,43.0,116.23,31.17,"NO"],[69.4,18.9,75.97,50.5,103.58,-0.44,"NO"],[89.83,22.64,90.56,67.2,100.5,3.04,"NO"],[59.73,7.72,55.34,52.0,125.17,3.24,"NO"],[63.96,16.06,63.12,47.9,142.36,6.3,"NO"],[61.54,19.68,52.89,41.86,118.69,4.82,"NO"],[38.05,8.3,26.24,29.74,123.8,3.89,"NO"],[43.44,10.1,36.03,33.34,137.44,-3.11,"NO"],[65.61,23.14,62.58,42.47,124.13,-4.08,"NO"],[53.91,12.94,39.0,40.97,118.19,5.07,"NO"],[43.12,13.82,40.35,29.3,128.52,0.97,"NO"],[40.68,9.15,31.02,31.53,139.12,-2.51,"NO"],[37.73,9.39,42.0,28.35,135.74,13.68,"NO"],[63.93,19.97,40.18,43.96,113.07,-11.06,"NO"],[61.82,13.6,64.0,48.22,121.78,1.3,"NO"],[62.14,13.96,58.0,48.18,133.28,4.96,"NO"],[69.0,13.29,55.57,55.71,126.61,10.83,"NO"],[56.45,19.44,43.58,37.0,139.19,-1.86,"NO"],[41.65,8.84,36.03,32.81,116.56,-6.05,"NO"],[51.53,13.52,35.0,38.01,126.72,13.93,"NO"],[39.09,5.54,26.93,33.55,131.58,-0.76,"NO"],[34.65,7.51,43.0,27.14,123.99,-4.08,"NO"],[63.03,27.34,51.61,35.69,114.51,7.44,"NO"],[47.81,10.69,54.0,37.12,125.39,-0.4,"NO"],[46.64,15.85,40.0,30.78,119.38,9.06,"NO"],[49.83,16.74,28.0,33.09,121.44,1.91,"NO"],[47.32,8.57,35.56,38.75,120.58,1.63,"NO"],[50.75,20.24,37.0,30.52,122.34,2.29,"NO"],[36.16,-0.81,33.63,36.97,135.94,-2.09,"NO"],[40.75,1.84,50.0,38.91,139.25,0.67,"NO"],[42.92,-5.85,58.0,48.76,121.61,-3.36,"NO"],[63.79,21.35,66.0,42.45,119.55,12.38,"NO"],[72.96,19.58,61.01,53.38,111.23,0.81,"NO"],[67.54,14.66,58.0,52.88,123.63,25.97,"NO"],[54.75,9.75,48.0,45.0,123.04,8.24,"NO"],[50.16,-2.97,42.0,53.13,131.8,-8.29,"NO"],[40.35,10.19,37.97,30.15,128.01,0.46,"NO"],[63.62,16.93,49.35,46.68,117.09,-0.36,"NO"],[54.14,11.94,43.0,42.21,122.21,0.15,"NO"],[74.98,14.92,53.73,60.05,105.65,1.59,"NO"],[42.52,14.38,25.32,28.14,128.91,0.76,"NO"],[33.79,3.68,25.5,30.11,128.33,-1.78,"NO"],[54.5,6.82,47.0,47.68,111.79,-4.41,"NO"],[48.17,9.59,39.71,38.58,135.62,5.36,"NO"],[46.37,10.22,42.7,36.16,121.25,-0.54,"NO"],[52.86,9.41,46.99,43.45,123.09,1.86,"NO"],[57.15,16.49,42.84,40.66,113.81,5.02,"NO"],[37.14,16.48,24.0,20.66,125.01,7.37,"NO"],[51.31,8.88,57.0,42.44,126.47,-2.14,"NO"],[42.52,16.54,42.0,25.97,120.63,7.88,"NO"],[39.36,7.01,37.0,32.35,117.82,1.9,"NO"],[35.88,1.11,43.46,34.77,126.92,-1.63,"NO"],[43.19,9.98,28.94,33.22,123.47,1.74,"NO"],[67.29,16.72,51.0,50.57,137.59,4.96,"NO"],[51.33,13.63,33.26,37.69,131.31,1.79,"NO"],[65.76,13.21,44.0,52.55,129.39,-1.98,"NO"],[40.41,-1.33,30.98,41.74,119.34,-6.17,"NO"],[48.8,18.02,52.0,30.78,139.15,10.44,"NO"],[50.09,13.43,34.46,36.66,119.13,3.09,"NO"],[64.26,14.5,43.9,49.76,115.39,5.95,"NO"],[53.68,13.45,41.58,40.24,113.91,2.74,"NO"],[49.0,13.11,51.87,35.88,126.4,0.54,"NO"],[59.17,14.56,43.2,44.6,121.04,2.83,"NO"],[67.8,16.55,43.26,51.25,119.69,4.87,"NO"],[61.73,17.11,46.9,44.62,120.92,3.09,"NO"],[33.04,-0.32,19.07,33.37,120.39,9.35,"NO"],[74.57,15.72,58.62,58.84,105.42,0.6,"NO"],[44.43,14.17,32.24,30.26,131.72,-3.6,"NO"],[36.42,13.88,20.24,22.54,126.08,0.18,"NO"],[51.08,14.21,35.95,36.87,115.8,6.91,"NO"],[34.76,2.63,29.5,32.12,127.14,-0.46,"NO"],[48.9,5.59,55.5,43.32,137.11,19.85,"NO"],[46.24,10.06,37.0,36.17,128.06,-5.1,"NO"],[46.43,6.62,48.1,39.81,130.35,2.45,"NO"],[39.66,16.21,36.67,23.45,131.92,-4.97,"NO"],[45.58,18.76,33.77,26.82,116.8,3.13,"NO"],[66.51,20.9,31.73,45.61,128.9,1.52,"NO"],[82.91,29.89,58.25,53.01,110.71,6.08,"NO"],[50.68,6.46,35.0,44.22,116.59,-0.21,"NO"],[89.01,26.08,69.02,62.94,111.48,6.06,"NO"],[54.6,21.49,29.36,33.11,118.34,-1.47,"NO"],[34.38,2.06,32.39,32.32,128.3,-3.37,"NO"],[45.08,12.31,44.58,32.77,147.89,-8.94,"NO"],[47.9,13.62,36.0,34.29,117.45,-4.25,"NO"],[53.94,20.72,29.22,33.22,114.37,-0.42,"NO"],[61.45,22.69,46.17,38.75,125.67,-2.71,"NO"],[45.25,8.69,41.58,36.56,118.55,0.21,"NO"],[33.84,5.07,36.64,28.77,123.95,-0.2,"NO"]]; // [골반입사각, 골반기울기, 요추전만각, 천골경사, 골반반경, 척추전방전위정도, 진단]
+const $ = id => document.getElementById(id);
+const state = { answers: [], atr: [], neck: null, shoulder: null };
+
+// ---------- 화면 이동 ----------
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0, 0);
+  if (id === 's-survey') { state.answers = []; showQ(); }
+  if (id === 's-result') showResult();
+  if (id === 's-criteria') updateCriteria();
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+$('fontBtn').onclick = () => { document.body.classList.toggle('big'); $('fontBtn').textContent = document.body.classList.contains('big') ? '글자 보통' : '글자 크게'; };
+
+// ---------- 설문 ----------
+const QUESTIONS = [
+  ['거울을 봤을 때 양쪽 어깨 높이가 달라 보이나요?', 'scol'],
+  ['가방 끈이나 옷이 한쪽으로만 자꾸 흘러내리나요?', 'scol'],
+  ['뒤에서 봤을 때 한쪽 날개뼈(견갑골)가 더 튀어나와 보이나요?', 'scol'],
+  ['허리선(옆구리 곡선)이 양쪽이 다르게 보이나요?', 'scol'],
+  ['고개를 숙이고 스마트폰을 하루 3시간 이상 보나요?', 'neck'],
+  ['옆에서 보면 귀가 어깨보다 앞으로 나와 있다는 말을 들은 적이 있나요?', 'neck'],
+  ['목이나 어깨가 뻐근한 날이 일주일에 3일 이상인가요?', 'neck'],
+  ['목·등·허리 통증이 2주 이상 계속되거나 다리가 저린 적이 있나요?', 'pain'],
+];
+const TAG = { scol: '척추측만증 위험 신호', neck: '거북목 위험 신호', pain: '진료가 필요한 신호' };
+function showQ() {
+  const i = state.answers.length;
+  if (i >= QUESTIONS.length) { go('s-measure'); return; }
+  $('qCount').textContent = `질문 ${i + 1} / ${QUESTIONS.length}`;
+  $('qBar').style.width = (i / QUESTIONS.length * 100) + '%';
+  $('qText').textContent = QUESTIONS[i][0];
+  $('qTag').textContent = TAG[QUESTIONS[i][1]];
+  $('qBack').style.visibility = i ? 'visible' : 'hidden';
+}
+$('qYes').onclick = () => { state.answers.push(true); showQ(); };
+$('qNo').onclick = () => { state.answers.push(false); showQ(); };
+$('qBack').onclick = () => { state.answers.pop(); showQ(); };
+
+// ---------- 탭 ----------
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.style.display = t.id === b.dataset.tab ? 'block' : 'none');
+});
+
+// ---------- 척추측만증: 기울기 센서 ----------
+let rawBeta = null, offset = 0, listening = false;
+function onOrient(e) {
+  if (e.beta == null) return;
+  rawBeta = e.beta;
+  const a = Math.abs(rawBeta - offset);
+  $('atrLive').textContent = a.toFixed(1) + '°';
+  $('atrMsg').textContent = a >= 7 ? '7° 이상: 상담 권장 범위' : a >= 5 ? '5~7°: 관찰 필요 범위' : '5° 미만: 정상 범위';
+}
+$('sensorBtn').onclick = async () => {
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const p = await DeviceOrientationEvent.requestPermission(); // 아이폰은 사용자가 허용해야 함
+      if (p !== 'granted') { $('atrMsg').textContent = '센서 사용이 허용되지 않았어요. 설정에서 허용해 주세요.'; return; }
+    }
+    if (!listening) { window.addEventListener('deviceorientation', onOrient); listening = true; }
+    $('atrMsg').textContent = '휴대폰을 움직여 보세요. 숫자가 바뀌면 준비 완료!';
+    setTimeout(() => { if (rawBeta === null) $('atrMsg').textContent = '이 기기에서는 기울기 센서를 찾지 못했어요. 휴대폰에서 https 주소로 열어 주세요.'; }, 2000);
+  } catch (err) { $('atrMsg').textContent = '센서를 켜지 못했어요: ' + err.message; }
+};
+$('zeroBtn').onclick = () => { if (rawBeta === null) return alertMsg('먼저 센서를 허용해 주세요.'); offset = rawBeta; $('atrMsg').textContent = '영점을 맞췄어요. 이제 등 위에 올려 주세요.'; };
+$('atrSave').onclick = () => {
+  if (rawBeta === null) return alertMsg('먼저 센서를 허용해 주세요.');
+  state.atr.push(Math.abs(rawBeta - offset));
+  $('atrList').textContent = '저장한 값: ' + state.atr.map(v => v.toFixed(1) + '°').join(', ') + (state.atr.length > 1 ? `  (평균 ${avg(state.atr).toFixed(1)}°)` : '');
+};
+function alertMsg(m) { $('atrMsg').textContent = m; }
+const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+
+// ---------- 사진 위에 두 점 찍기 (공통) ----------
+// 두 점 (x1,y1), (x2,y2)를 지나는 직선의 기울기 = (y2 - y1) / (x2 - x1)  → 공통수학2 직선의 방정식
+// 기울기를 각도로 바꾸기: 각도 = atan(기울기)
+function setupPhoto(fileId, cvId, valId, resetId, labels, compute) {
+  const cv = $(cvId), ctx = cv.getContext('2d');
+  let img = null, pts = [];
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (img) ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    else { ctx.fillStyle = '#9CA3AF'; ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('사진을 먼저 올려 주세요', cv.width / 2, cv.height / 2); }
+    if (pts.length === 2) {
+      ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke();
+      ctx.setLineDash([10, 8]); ctx.strokeStyle = '#B45309'; ctx.beginPath(); ctx.moveTo(pts[0].x - 200, pts[0].y); ctx.lineTo(pts[0].x + 200, pts[0].y); ctx.stroke(); ctx.setLineDash([]);
+    }
+    pts.forEach((p, i) => { ctx.fillStyle = '#1E3A8A'; ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(i + 1, p.x, p.y + 6); ctx.fillStyle = '#1F2937'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(labels[i], p.x, p.y - 20); });
+  }
+  $(fileId).onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const im = new Image();
+    im.onload = () => { const w = 600, h = Math.round(600 * im.height / im.width); cv.width = w; cv.height = h; img = im; pts = []; draw(); $(valId).textContent = '–'; };
+    im.src = URL.createObjectURL(f);
+  };
+  cv.addEventListener('pointerdown', e => {
+    if (!img || pts.length >= 2) return;
+    const r = cv.getBoundingClientRect();
+    pts.push({ x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height });
+    draw();
+    if (pts.length === 2) { const v = compute(pts[0], pts[1]); $(valId).textContent = v.toFixed(1) + '°'; }
+  });
+  $(resetId).onclick = () => { pts = []; draw(); $(valId).textContent = '–'; };
+  draw();
+}
+const toDeg = rad => rad * 180 / Math.PI;
+// 거북목: 7번 목뼈(점1)에서 귀(점2)로 가는 선이 수평선과 이루는 각 (사진 y축은 아래로 커지므로 부호를 바꿈)
+setupPhoto('neckFile', 'neckCv', 'neckVal', 'neckReset', ['목뼈', '귀'], (c7, ear) => {
+  // 점을 거꾸로 찍어도(귀를 먼저) 같은 값이 나오도록: 아래쪽 점을 목뼈, 위쪽 점을 귀로 봄
+  const dx = Math.abs(ear.x - c7.x), dy = Math.abs(c7.y - ear.y);
+  const v = toDeg(Math.atan2(dy, dx)); state.neck = v; return v;
+});
+// 어깨: 두 어깨를 잇는 직선의 기울기를 각도로
+setupPhoto('shFile', 'shCv', 'shVal', 'shReset', ['왼쪽', '오른쪽'], (a, b) => {
+  const slope = (b.y - a.y) / (b.x - a.x);
+  const v = Math.abs(toDeg(Math.atan(slope))); state.shoulder = v; return v;
+});
+
+// ---------- 결과 판정 (명제: "~이면 ~이다") ----------
+function showResult() {
+  const ans = state.answers;
+  const cnt = t => QUESTIONS.reduce((s, q, i) => s + (ans[i] && q[1] === t ? 1 : 0), 0);
+  const sc = cnt('scol'), nk = cnt('neck'), pain = cnt('pain');
+  const atr = state.atr.length ? avg(state.atr) : null;
+  const rows = [];
+  const lvAtr = atr === null ? null : atr >= 7 ? 2 : atr >= 5 ? 1 : 0;
+  const lvNeck = state.neck === null ? null : state.neck < 48 ? 1 : 0;
+  const lvSh = state.shoulder === null ? null : state.shoulder >= 3 ? 1 : 0;
+  const lvSurvey = pain ? 2 : (sc >= 2 || nk >= 2) ? 1 : 0;
+  const name = ['정상 범위', '관찰 필요', '상담 권장'];
+  const pill = lv => lv === null ? '<span class="muted">측정 안 함</span>' : `<span class="pill lv${lv}">${name[lv]}</span>`;
+  rows.push(['자가 체크 설문', ans.length ? `측만 신호 ${sc}개 · 거북목 신호 ${nk}개${pain ? ' · 통증 신호' : ''}` : '–', ans.length ? lvSurvey : null]);
+  rows.push(['몸통 회전 각도', atr === null ? '–' : atr.toFixed(1) + '°', lvAtr]);
+  rows.push(['목 각도', state.neck === null ? '–' : state.neck.toFixed(1) + '°', lvNeck]);
+  rows.push(['어깨 기울기 (참고)', state.shoulder === null ? '–' : state.shoulder.toFixed(1) + '°', lvSh]);
+  $('resTable').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td style="text-align:right">${pill(r[2])}</td></tr>`).join('');
+  const lvs = rows.map(r => r[2]).filter(v => v !== null);
+  const overall = lvs.length ? Math.max(...lvs) : null;
+  const msg = {
+    0: '<b>종합: 정상 범위</b><br>지금은 큰 위험 신호가 보이지 않아요. 성장기에는 변할 수 있으니 3개월마다 다시 체크해 보세요.',
+    1: '<b>종합: 관찰 필요</b><br>일부 항목에서 위험 신호가 있어요. 2주 뒤 같은 방법으로 다시 측정해 보고, 계속되면 보건실에 상담해 보세요.',
+    2: '<b>종합: 상담 권장</b><br>정확한 확인이 필요해요. 보건 선생님께 결과를 보여 드리고 정형외과 진료(엑스레이 검사)를 받아 보세요.',
+  };
+  $('overall').innerHTML = overall === null ? '아직 설문이나 측정 결과가 없어요.' : msg[overall];
+  $('nextStep').innerHTML = overall === 2
+    ? '<h3>다음 단계</h3><p>① 보건실 방문 → ② 정형외과 진료 예약 → ③ 진료 결과에 따라 관리. 이 앱의 결과는 진단이 아니며, 최종 판단은 엑스레이 검사와 의사의 진료로 합니다.</p>'
+    : '<h3>다음 단계</h3><p>바른 자세로 공부하기, 50분마다 목·어깨 스트레칭, 가방은 양쪽 어깨로 메기. 통증이 생기면 결과와 관계없이 진료를 받으세요.</p>';
+  if (atr !== null) saveHistory(atr);
+  drawHistory();
+}
+function loadHistory() { try { return JSON.parse(localStorage.getItem('spineHistory') || '[]'); } catch (e) { return []; } }
+function saveHistory(v) {
+  const h = loadHistory(), d = new Date().toISOString().slice(0, 10);
+  const last = h[h.length - 1];
+  if (last && last.d === d) last.v = v; else h.push({ d, v });
+  try { localStorage.setItem('spineHistory', JSON.stringify(h.slice(-12))); } catch (e) {}
+}
+function drawHistory() {
+  const h = loadHistory(), svg = $('hist');
+  const W = 320, H = 140, L = 30, B = 20, max = 12;
+  const y = v => H - B - Math.min(v, max) / max * (H - B - 10);
+  let s = `<line x1="${L}" y1="${H - B}" x2="${W}" y2="${H - B}" stroke="#9CA3AF"/><line x1="${L}" y1="${y(7)}" x2="${W}" y2="${y(7)}" stroke="#B91C1C" stroke-dasharray="5 4"/><text x="${W}" y="${y(7) - 4}" text-anchor="end" font-size="11" fill="#B91C1C">상담 7°</text><line x1="${L}" y1="${y(5)}" x2="${W}" y2="${y(5)}" stroke="#B45309" stroke-dasharray="3 4"/><text x="${L + 2}" y="${y(5) + 13}" text-anchor="start" font-size="11" fill="#B45309">관찰 5°</text>`;
+  if (h.length) {
+    const x = i => L + (h.length === 1 ? (W - L) / 2 : i * (W - L - 50) / (h.length - 1) + 20);
+    s += `<polyline fill="none" stroke="#1E3A8A" stroke-width="3" points="${h.map((p, i) => x(i) + ',' + y(p.v)).join(' ')}"/>`;
+    s += h.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#1E3A8A"/><text x="${x(i)}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#6B7280">${p.d.slice(5)}</text>`).join('');
+  }
+  svg.innerHTML = s;
+  $('histNote').textContent = h.length ? `기록 ${h.length}회 · 최근 ${h[h.length - 1].v.toFixed(1)}°` : '몸통 회전 각도를 측정하면 날짜별로 기록돼요.';
+}
+
+// ---------- 기준 이해하기: 310명 데이터 시뮬레이터 ----------
+// 데이터를 310행 × 7열 행렬로 보고, 6번째 열(척추전방전위 정도)이 기준값 이상인지로 판정
+function updateCriteria() {
+  const t = +$('th').value;
+  let TP = 0, FN = 0, TN = 0, FP = 0;
+  DATA.forEach(r => { const pos = r[5] >= t, sick = r[6] === 'SL'; if (sick) pos ? TP++ : FN++; else pos ? FP++ : TN++; });
+  const sens = TP / (TP + FN), spec = TN / (TN + FP), acc = (TP + TN) / DATA.length;
+  $('thVal').textContent = t;
+  [['sens', sens], ['spec', spec], ['acc', acc]].forEach(([k, v]) => { $(k + 'V').textContent = (v * 100).toFixed(1) + '%'; $(k + 'B').style.width = (v * 100) + '%'; });
+  $('thNote').textContent = `척추전방전위증 환자 ${TP + FN}명 중 ${TP}명을 찾아냈고 ${FN}명을 놓쳤어요. 정상 등 ${TN + FP}명 중 ${FP}명을 환자로 잘못 판정했어요.`;
+}
+$('th').oninput = updateCriteria;
+</script>
+</body>
+</html>
