@@ -31,10 +31,17 @@
   input[type=range] { width:100%; }
   .bar { height:16px; background:var(--line); border-radius:8px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--acc); }
   ol, ul { padding-left:1.2em; }
+  #backBtn { visibility:hidden; margin-right:8px; }
+  header .ttl { flex:1; }
+  .privacy { border:2px solid var(--ok); background:#F0FDF4; border-radius:14px; padding:12px 14px; margin:12px 0; font-size:.92em; }
+  .privacy b { color:var(--ok); }
+  .diagram { background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px; margin-top:10px; }
+  .diagram svg { width:100%; height:auto; display:block; }
+  .diagram p { margin:4px 0 0; font-size:.82em; color:var(--muted); text-align:center; }
 </style>
 </head>
 <body>
-<header><span><b>척추 체크</b> Spine Check</span><button class="small" id="fontBtn" aria-label="글자 크기 바꾸기">글자 크게</button></header>
+<header><button class="small" id="backBtn" aria-label="이전 화면으로">← 뒤로</button><span class="ttl"><b>척추 체크</b> Spine Check</span><button class="small" id="fontBtn" aria-label="글자 크기 바꾸기">글자 크게</button></header>
 <div class="wrap">
 
 <!-- 1. 첫 화면 -->
@@ -61,11 +68,31 @@
 <!-- 3. 측정 -->
 <section class="screen" id="s-measure">
   <h2>스마트폰 측정</h2>
+  <div class="privacy"><b>🔒 개인정보 안내</b><br>사진과 측정값은 <b>이 휴대폰 안에서만</b> 계산되며, 서버나 다른 곳으로 <b>전송되지 않습니다.</b> 사진은 저장되지 않고 화면을 닫으면 사라져요. 날짜별 기록(각도 숫자)만 이 휴대폰 브라우저에 남고, 결과 화면의 [기록 지우기]로 언제든 지울 수 있어요.</div>
   <div class="tabs"><button data-tab="t-scol" class="on">척추측만증</button><button data-tab="t-neck">거북목</button><button data-tab="t-shoulder">어깨</button></div>
 
   <div id="t-scol" class="tab">
     <div class="card"><h3>전방 굴곡 검사로 몸통 회전 각도 재기</h3>
-      <ol><li>휴대폰을 탁자 위에 평평하게 놓고 <b>영점 맞추기</b>를 눌러요.</li><li>측정할 사람은 발을 모으고 무릎을 편 채 허리를 앞으로 숙여 두 팔을 늘어뜨려요.</li><li>다른 사람이 휴대폰을 <b>화면이 위로, 긴 쪽이 등을 가로지르게</b> 등의 가장 튀어나온 부분에 올려요.</li><li>숫자가 멈추면 <b>측정 저장</b>을 눌러요. 3번 재면 평균을 써요.</li></ol></div>
+      <ol><li>휴대폰을 탁자 위에 평평하게 놓고 <b>영점 맞추기</b>를 눌러요.</li><li>측정할 사람은 발을 모으고 무릎을 편 채 허리를 앞으로 숙여 두 팔을 늘어뜨려요.</li><li>다른 사람이 휴대폰을 <b>화면이 위로, 긴 쪽이 등을 가로지르게</b> 등의 가장 튀어나온 부분에 올려요.</li><li>숫자가 멈추면 <b>측정 저장</b>을 눌러요. 3번 재면 평균을 써요.</li></ol><div class="diagram"><svg viewBox="0 0 320 170" role="img" aria-label="전방 굴곡 검사 모식도">
+<line x1="10" y1="158" x2="150" y2="158" stroke="#9CA3AF" stroke-width="2"/>
+<line x1="70" y1="158" x2="72" y2="95" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>
+<line x1="84" y1="158" x2="82" y2="95" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>
+<path d="M77 92 Q95 60 135 78" fill="none" stroke="#1F2937" stroke-width="7" stroke-linecap="round"/>
+<circle cx="146" cy="104" r="10" fill="#fff" stroke="#1F2937" stroke-width="4"/>
+<line x1="128" y1="82" x2="128" y2="130" stroke="#1F2937" stroke-width="4" stroke-linecap="round"/>
+<rect x="92" y="56" width="30" height="9" rx="2" fill="#1E3A8A" transform="rotate(12 107 60)"/>
+<text x="122" y="52" font-size="11" fill="#1E3A8A" font-weight="700">← 휴대폰</text>
+<text x="20" y="20" font-size="12" fill="#1F2937" font-weight="700">① 옆에서 본 모습</text>
+<text x="20" y="34" font-size="10" fill="#9CA3AF">무릎 펴고 허리를 숙여요</text>
+<text x="190" y="20" font-size="12" fill="#1F2937" font-weight="700">② 머리 쪽에서 본 등</text>
+<path d="M175 120 Q215 88 245 100 Q275 112 305 124" fill="none" stroke="#1F2937" stroke-width="6" stroke-linecap="round"/>
+<line x1="208" y1="92" x2="282" y2="112" stroke="#1E3A8A" stroke-width="7" stroke-linecap="round"/>
+<line x1="208" y1="92" x2="290" y2="92" stroke="#B45309" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M262 92 A54 54 0 0 1 260 104" fill="none" stroke="#B45309" stroke-width="2"/>
+<text x="266" y="88" font-size="12" fill="#B45309" font-weight="700">각도</text>
+<text x="190" y="146" font-size="10" fill="#9CA3AF">한쪽 등이 더 솟으면</text><text x="190" y="160" font-size="10" fill="#9CA3AF">휴대폰이 기울어요</text>
+</svg><p>휴대폰이 기운 각도 = 몸통 회전 각도 (5° 이상 관찰, 7° 이상 상담)</p></div></div>
+    <div class="card" style="border:2px solid #B45309;background:#FFF7ED"><b style="color:#B45309">⚠ 이렇게 찍으면 값이 틀려요</b><ul style="margin:6px 0 0 18px;padding:0"><li>한 번만 재면 같은 사람도 2~3° 차이가 날 수 있어요. <b>꼭 3번</b> 재세요.</li><li>매번 <b>손끝이 무릎에 닿을 만큼</b> 같은 깊이로 숙여요.</li><li>앉은 자세로 재지 마세요.</li></ul></div>
     <button id="sensorBtn">센서 허용하기</button>
     <div class="card" style="text-align:center"><div class="muted">몸통 회전 각도</div><div class="big-num" id="atrLive">–</div><div id="atrMsg" class="muted">센서를 허용하면 각도가 표시돼요.</div></div>
     <div class="row"><button id="zeroBtn">영점 맞추기</button><button id="atrSave" style="background:var(--ink);color:#fff">측정 저장</button></div>
@@ -74,7 +101,24 @@
 
   <div id="t-neck" class="tab" style="display:none">
     <div class="card"><h3>옆모습 사진으로 목 각도(두개척추각) 재기</h3>
-      <ol><li>편하게 선 자세로 <b>옆모습</b> 사진을 찍어요. (얼굴이 나오지 않게 해도 괜찮아요)</li><li><b>① 고개를 숙이면 목 뒤에 가장 튀어나오는 뼈(7번 목뼈)</b>를 먼저 누르고,</li><li><b>② 귓구멍 앞 작은 돌기(귀)</b>를 눌러요.</li></ol></div>
+      <ol><li>편하게 선 자세로 <b>옆모습</b> 사진을 찍어요. (얼굴이 나오지 않게 해도 괜찮아요)</li><li><b>① 고개를 숙이면 목 뒤에 가장 튀어나오는 뼈(7번 목뼈)</b>를 먼저 누르고,</li><li><b>② 귓구멍 앞 작은 돌기(귀)</b>를 눌러요.</li></ol><div class="diagram"><svg viewBox="0 0 320 170" role="img" aria-label="목 각도 측정 모식도">
+<circle cx="120" cy="52" r="30" fill="#fff" stroke="#1F2937" stroke-width="4"/>
+<path d="M128 80 Q138 105 150 122" fill="none" stroke="#1F2937" stroke-width="5"/>
+<path d="M150 122 Q175 128 210 128" fill="none" stroke="#1F2937" stroke-width="5"/>
+<path d="M104 78 Q110 110 118 150" fill="none" stroke="#1F2937" stroke-width="5"/>
+<circle cx="132" cy="56" r="7" fill="#1E3A8A"/><text x="129" y="60" font-size="9" fill="#fff" font-weight="700">2</text>
+<circle cx="160" cy="122" r="7" fill="#1E3A8A"/><text x="157" y="126" font-size="9" fill="#fff" font-weight="700">1</text>
+<line x1="160" y1="122" x2="132" y2="56" stroke="#1E3A8A" stroke-width="3"/>
+<line x1="90" y1="122" x2="240" y2="122" stroke="#B45309" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M140 122 A20 20 0 0 1 152 104" fill="none" stroke="#B45309" stroke-width="2.5"/>
+<text x="120" y="112" font-size="13" fill="#B45309" font-weight="700">θ</text>
+<text x="170" y="118" font-size="11" fill="#1F2937" font-weight="700">① 7번 목뼈</text>
+<text x="146" y="44" font-size="11" fill="#1F2937" font-weight="700">② 귀 앞 돌기</text>
+<text x="20" y="20" font-size="12" fill="#1F2937" font-weight="700">옆에서 본 모습</text>
+<text x="215" y="150" font-size="10" fill="#9CA3AF">θ가 작을수록</text>
+<text x="215" y="163" font-size="10" fill="#9CA3AF">고개가 앞으로 나옴</text>
+</svg><p>θ(목 각도)가 클수록 바른 자세 (48° 미만이면 관찰 필요)</p></div></div>
+    <div class="card" style="border:2px solid #B45309;background:#FFF7ED"><b style="color:#B45309">⚠ 이렇게 찍으면 값이 틀려요</b><ul style="margin:6px 0 0 18px;padding:0"><li>휴대폰을 <b>어깨 높이에서 수평으로</b> 들고, 정확히 <b>옆</b>에서 찍어요.</li><li>앉아서 책상을 보는 자세가 아니라 <b>편하게 선 자세</b>로 찍어요.</li><li>머리카락이나 후드에 가려 목뼈가 안 보이면 다시 찍어요.</li></ul></div>
     <label class="row"><button type="button" onclick="document.getElementById('neckFile').click()">사진 찍기 / 고르기</button></label>
     <input type="file" id="neckFile" accept="image/*" capture="environment" hidden>
     <canvas id="neckCv" width="600" height="600" aria-label="옆모습 사진 위에 두 점을 찍는 화면"></canvas>
@@ -83,7 +127,21 @@
 
   <div id="t-shoulder" class="tab" style="display:none">
     <div class="card"><h3>뒷모습 사진으로 어깨 기울기 재기</h3>
-      <ol><li>똑바로 선 <b>뒷모습</b> 사진을 찍어요. (휴대폰은 수평으로)</li><li><b>왼쪽 어깨 끝</b>과 <b>오른쪽 어깨 끝</b>을 차례로 눌러요.</li></ol></div>
+      <ol><li>똑바로 선 <b>뒷모습</b> 사진을 찍어요. (휴대폰은 수평으로)</li><li><b>왼쪽 어깨 끝</b>과 <b>오른쪽 어깨 끝</b>을 차례로 눌러요.</li></ol><div class="diagram"><svg viewBox="0 0 320 170" role="img" aria-label="어깨 기울기 측정 모식도">
+<circle cx="160" cy="38" r="22" fill="#fff" stroke="#1F2937" stroke-width="4"/>
+<path d="M150 60 L150 70 M170 60 L170 70" stroke="#1F2937" stroke-width="4"/>
+<path d="M95 82 Q160 64 225 90 L215 160 L105 160 Z" fill="#fff" stroke="#1F2937" stroke-width="4" stroke-linejoin="round"/>
+<line x1="160" y1="72" x2="160" y2="158" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="3 3"/>
+<circle cx="100" cy="82" r="7" fill="#1E3A8A"/><text x="97" y="86" font-size="9" fill="#fff" font-weight="700">1</text>
+<circle cx="220" cy="90" r="7" fill="#1E3A8A"/><text x="217" y="94" font-size="9" fill="#fff" font-weight="700">2</text>
+<line x1="100" y1="82" x2="220" y2="90" stroke="#1E3A8A" stroke-width="3"/>
+<line x1="100" y1="82" x2="250" y2="82" stroke="#B45309" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="232" y="78" font-size="12" fill="#B45309" font-weight="700">기울기</text>
+<text x="44" y="78" font-size="11" fill="#1F2937" font-weight="700">왼쪽 끝</text>
+<text x="230" y="104" font-size="11" fill="#1F2937" font-weight="700">오른쪽 끝</text>
+<text x="20" y="20" font-size="12" fill="#1F2937" font-weight="700">뒤에서 본 모습</text>
+</svg><p>양쪽 어깨뼈 끝을 이은 선이 수평선과 이루는 각 (참고용)</p></div></div>
+    <div class="card" style="border:2px solid #B45309;background:#FFF7ED"><b style="color:#B45309">⚠ 이렇게 찍으면 값이 틀려요</b><ul style="margin:6px 0 0 18px;padding:0"><li><b>앞모습으로 찍으면 안 돼요.</b> 실제로 같은 사람이 앞모습 3.6°(관찰 필요), 뒷모습 0.4°(정상)로 다르게 나왔어요.</li><li>점은 소매가 아니라 <b>어깨뼈 끝</b>에 찍어요.</li><li>몸 전체가 화면 가운데 오도록, 휴대폰을 기울이지 말고 찍어요.</li></ul></div>
     <label class="row"><button type="button" onclick="document.getElementById('shFile').click()">사진 찍기 / 고르기</button></label>
     <input type="file" id="shFile" accept="image/*" capture="environment" hidden>
     <canvas id="shCv" width="600" height="600" aria-label="뒷모습 사진 위에 두 점을 찍는 화면"></canvas>
@@ -100,8 +158,10 @@
   <table id="resTable"></table>
   <div class="card"><h3>날짜별 기록 (몸통 회전 각도)</h3><svg id="hist" viewBox="0 0 320 140" width="100%" role="img" aria-label="날짜별 몸통 회전 각도 기록 그래프"></svg><p class="muted" id="histNote"></p></div>
   <div class="card" id="nextStep"></div>
+  <div class="privacy"><b>🔒 개인정보 안내</b><br>사진과 측정값은 <b>이 휴대폰 안에서만</b> 계산되며, 서버나 다른 곳으로 <b>전송되지 않습니다.</b> 사진은 저장되지 않고 화면을 닫으면 사라져요. 날짜별 기록(각도 숫자)만 이 휴대폰 브라우저에 남고, 아래 [기록 지우기]로 언제든 지울 수 있어요.</div>
   <p class="muted">판정 기준: 몸통 회전 각도 5° 이상 관찰 필요, 7° 이상 상담 권장(학교·병원 선별 검사 기준, American Family Physician 2001). 목 각도는 연구마다 기준이 달라 약 48° 미만을 관찰 필요로 보았습니다. 어깨 기울기는 참고용입니다.</p>
   <div class="row"><button data-go="s-criteria">기준 이해하기</button><button data-go="s-home">처음으로</button></div>
+  <button class="small" id="clearHist" style="margin-top:12px">기록 지우기</button>
 </section>
 
 <!-- 5. 기준 이해하기 -->
@@ -128,21 +188,45 @@ const $ = id => document.getElementById(id);
 const state = { answers: [], atr: [], neck: null, shoulder: null };
 
 // ---------- 화면 이동 ----------
-function go(id) {
+// 지나온 화면을 순서대로 쌓아 두는 목록(스택). 뒤로 가기를 누르면 하나씩 꺼낸다.
+const navStack = ['s-home'];
+function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  $('backBtn').style.visibility = id === 's-home' ? 'hidden' : 'visible';
   window.scrollTo(0, 0);
-  if (id === 's-survey') { state.answers = []; showQ(); }
+}
+function go(id, isBack) {
+  if (!isBack) {
+    if (id === 's-home') navStack.length = 0;
+    navStack.push(id);
+    history.pushState({ id }, '');   // 휴대폰의 뒤로 가기 버튼도 쓸 수 있게 기록
+  }
+  show(id);
+  if (id === 's-survey' && !isBack) { state.answers = []; showQ(); }
   if (id === 's-result') showResult();
   if (id === 's-criteria') updateCriteria();
 }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+// 뒤로 가기: 설문 중이면 이전 질문으로, 아니면 이전 화면으로
+function back() {
+  const cur = navStack[navStack.length - 1];
+  if (cur === 's-survey' && state.answers.length > 0) { state.answers.pop(); showQ(); history.pushState({ id: cur }, ''); return; }
+  if (navStack.length <= 1) { show('s-home'); return; }
+  navStack.pop();
+  const prev = navStack[navStack.length - 1];
+  if (prev === 's-survey') { state.answers.pop(); show('s-survey'); showQ(); }
+  else go(prev, true);
+}
+$('backBtn').onclick = () => history.back();
+window.addEventListener('popstate', back);
+history.replaceState({ id: 's-home' }, '');
 $('fontBtn').onclick = () => { document.body.classList.toggle('big'); $('fontBtn').textContent = document.body.classList.contains('big') ? '글자 보통' : '글자 크게'; };
 
 // ---------- 설문 ----------
 const QUESTIONS = [
   ['거울을 봤을 때 양쪽 어깨 높이가 달라 보이나요?', 'scol'],
   ['가방 끈이나 옷이 한쪽으로만 자꾸 흘러내리나요?', 'scol'],
-  ['뒤에서 봤을 때 한쪽 날개뼈(견갑골)가 더 튀어나와 보이나요?', 'scol'],
+  ['거울로 등을 비춰 보거나 가족이 뒤에서 봐 줬을 때, 한쪽 날개뼈(견갑골)가 더 튀어나와 보이나요?', 'scol'],
   ['허리선(옆구리 곡선)이 양쪽이 다르게 보이나요?', 'scol'],
   ['고개를 숙이고 스마트폰을 하루 3시간 이상 보나요?', 'neck'],
   ['옆에서 보면 귀가 어깨보다 앞으로 나와 있다는 말을 들은 적이 있나요?', 'neck'],
@@ -275,6 +359,7 @@ function showResult() {
   if (atr !== null) saveHistory(atr);
   drawHistory();
 }
+$('clearHist').onclick = () => { try { localStorage.removeItem('spineHistory'); } catch (e) {} showResult(); };
 function loadHistory() { try { return JSON.parse(localStorage.getItem('spineHistory') || '[]'); } catch (e) { return []; } }
 function saveHistory(v) {
   const h = loadHistory(), d = new Date().toISOString().slice(0, 10);
